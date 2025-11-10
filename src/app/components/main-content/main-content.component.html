@@ -67,18 +67,25 @@
               <i class='bx bx-play text-xl'></i>
             </button>
           </td>
-          <td class="py-3">
+          <td class="py-3" (click)="viewArtistInfo(track)">
             <div class="flex items-center gap-3">
               <img 
                 [src]="track.album.images[2]?.url || track.album.images[0]?.url" 
                 [alt]="track.name"
                 class="w-10 h-10 rounded"
               >
-              <span class="font-medium text-white">{{ track.name }}</span>
+              <span class="font-medium text-white hover:underline">{{ track.name }}</span>
             </div>
           </td>
           <td class="py-3 text-gray-400">{{ track.album.name }}</td>
-          <td class="py-3 text-gray-400">{{ getArtistNames(track) }}</td>
+          <td class="py-3 text-gray-400">
+            <button 
+              (click)="viewArtistInfo(track)"
+              class="hover:underline hover:text-white transition-colors"
+            >
+              {{ getArtistNames(track) }}
+            </button>
+          </td>
           <td class="py-3 text-gray-400 text-right">
             {{ formatDuration(track.duration_ms) }}
           </td>

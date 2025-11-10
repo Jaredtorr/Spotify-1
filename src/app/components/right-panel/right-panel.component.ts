@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { PlayerService } from '../../services/player/player.service';
 import { SpotifyTrack } from '../../models/SpotifyTrack';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-right-panel',
@@ -14,7 +15,10 @@ export class RightPanelComponent implements OnInit, OnDestroy {
   currentTrack: SpotifyTrack | null = null;
   private subscription?: Subscription;
 
-  constructor(private playerService: PlayerService) {}
+  constructor(
+    private playerService: PlayerService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.subscription = this.playerService.currentTrack.subscribe(track => {
@@ -30,7 +34,7 @@ export class RightPanelComponent implements OnInit, OnDestroy {
     if (!this.currentTrack) {
       return 'https://upload.wikimedia.org/wikipedia/en/f/f2/Taylor_Swift_-_Reputation.png';
     }
-    return this.currentTrack.album.images[0]?.url || '';
+    return this.currentTrack.album?.images?.[0]?.url || '';
   }
 
   get songTitle(): string {
@@ -40,5 +44,12 @@ export class RightPanelComponent implements OnInit, OnDestroy {
   get artistName(): string {
     if (!this.currentTrack) return 'Taylor Swift';
     return this.currentTrack.artists.map(a => a.name).join(', ');
+  }
+
+  // ✅ Nueva función para navegar a Information
+  goToArtistInfo() {
+    if (!this.currentTrack?.artists?.[0]?.id) return;
+    const artistId = this.currentTrack.artists[0].id;
+    this.router.navigate(['/information', artistId]);
   }
 }

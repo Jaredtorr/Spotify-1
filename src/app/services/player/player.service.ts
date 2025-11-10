@@ -99,39 +99,140 @@ export class PlayerService {
     });
   }
 
+  /**
+   * Toggle play/pause - MANTIENE EL PROGRESO
+   */
   togglePlay(): void {
     const playing = this.isPlaying$.value;
+    const track = this.currentTrack$.value;
+    
+    if (!track) {
+      console.warn('⚠️ No hay canción seleccionada');
+      return;
+    }
     
     if (playing) {
+      // PAUSAR - guardar el tiempo actual
       this.spotifyService.pause().subscribe({
-        next: () => this.isPlaying$.next(false),
-        error: () => this.isPlaying$.next(false)
+        next: () => {
+          this.isPlaying$.next(false);
+          console.log('⏸️ Pausado en:', this.currentTime$.value, 'ms');
+        },
+        error: (err) => {
+          console.error('Error al pausar:', err);
+          this.isPlaying$.next(false);
+        }
       });
     } else {
-      const track = this.currentTrack$.value;
-      if (track) {
-        this.spotifyService.play(track.uri).subscribe({
-          next: () => this.isPlaying$.next(true),
-          error: () => this.isPlaying$.next(true)
-        });
-      }
+      // REANUDAR - continuar desde donde se pausó
+      const currentTimeMs = this.currentTime$.value;
+      
+      this.spotifyService.play(track.uri, currentTimeMs).subscribe({
+        next: () => {
+          this.isPlaying$.next(true);
+          console.log('▶️ Reanudando desde:', currentTimeMs, 'ms');
+        },
+        error: (err) => {
+          console.error('Error al reanudar:', err);
+          // Simular reproducción local
+          this.isPlaying$.next(true);
+        }
+      });
     }
   }
 
-  nextTrack(): void {
+  /**
+   * Siguiente canción
+   */
+  async nextTrack(): Promise<void> {
+    const hasDevice = await this.checkDevices();
+    
+    if (!hasDevice) {
+      console.warn('⚠️ No hay dispositivos activos para cambiar de canción');
+      this.simulateNext();
+      return;
+    }
+
     this.spotifyService.next().subscribe({
-      next: () => console.log('⏭️ Siguiente canción'),
-      error: (err) => console.error('Error al cambiar canción:', err)
+      next: () => {
+        console.log('⏭️ Siguiente canción');
+        // Esperar un momento y sincronizar con Spotify
+        setTimeout(() => this.syncWithSpotify(), 800);
+      },
+      error: (err) => {
+        console.error('❌ Error al cambiar a siguiente:', err);
+        this.simulateNext();
+      }
     });
   }
 
-  previousTrack(): void {
+  /**
+   * Canción anterior
+   */
+  async previousTrack(): Promise<void> {
+    const hasDevice = await this.checkDevices();
+    
+    if (!hasDevice) {
+      console.warn('⚠️ No hay dispositivos activos para cambiar de canción');
+      this.simulatePrevious();
+      return;
+    }
+
     this.spotifyService.previous().subscribe({
-      next: () => console.log('⏮️ Canción anterior'),
-      error: (err) => console.error('Error al cambiar canción:', err)
+      next: () => {
+        console.log('⏮️ Canción anterior');
+        // Esperar un momento y sincronizar con Spotify
+        setTimeout(() => this.syncWithSpotify(), 800);
+      },
+      error: (err) => {
+        console.error('❌ Error al cambiar a anterior:', err);
+        this.simulatePrevious();
+      }
     });
   }
 
+  /**
+   * Sincronizar con el estado actual de Spotify
+   */
+  private async syncWithSpotify(): Promise<void> {
+    try {
+      const playback = await firstValueFrom(this.spotifyService.getCurrentPlayback());
+      
+      if (playback && playback.item) {
+        this.currentTrack$.next(playback.item);
+        this.currentTime$.next(playback.progress_ms || 0);
+        this.progress$.next(((playback.progress_ms || 0) / playback.item.duration_ms) * 100);
+        this.isPlaying$.next(playback.is_playing);
+        console.log('🔄 Sincronizado con Spotify');
+      }
+    } catch (error) {
+      console.error('Error al sincronizar:', error);
+    }
+  }
+
+  /**
+   * Simulación local de siguiente (cuando no hay dispositivo activo)
+   */
+  private simulateNext(): void {
+    console.log('🎵 Simulando siguiente canción (sin dispositivo activo)');
+    this.currentTime$.next(0);
+    this.progress$.next(0);
+    // Aquí podrías implementar lógica para cargar la siguiente canción de una playlist
+  }
+
+  /**
+   * Simulación local de anterior (cuando no hay dispositivo activo)
+   */
+  private simulatePrevious(): void {
+    console.log('🎵 Simulando canción anterior (sin dispositivo activo)');
+    this.currentTime$.next(0);
+    this.progress$.next(0);
+    // Aquí podrías implementar lógica para cargar la canción anterior de una playlist
+  }
+
+  /**
+   * Seguimiento del progreso de reproducción
+   */
   private startProgressTracking(): void {
     this.stopProgressTracking();
     
@@ -144,8 +245,9 @@ export class PlayerService {
 
       if (newTime >= track.duration_ms) {
         this.isPlaying$.next(false);
-        this.currentTime$.next(0);
-        this.progress$.next(0);
+        this.currentTime$.next(track.duration_ms); 
+        this.progress$.next(100);
+        console.log('⏹️ Canción terminada');
       } else {
         this.currentTime$.next(newTime);
         this.progress$.next((newTime / track.duration_ms) * 100);
@@ -169,5 +271,9 @@ export class PlayerService {
 
   getHasActiveDevice(): boolean {
     return this.hasActiveDevice$.value;
+  }
+
+  getCurrentTime(): number {
+    return this.currentTime$.value;
   }
 }

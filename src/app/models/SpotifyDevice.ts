@@ -4,4 +4,6 @@ export interface SpotifyDevice {
   name: string;
   type: string;
   volume_percent: number;
+  is_private_session: boolean;
+  is_restricted: boolean;
 }

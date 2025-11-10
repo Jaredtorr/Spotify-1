@@ -1,65 +1,115 @@
-<div class="min-h-screen bg-gradient-to-b from-[#121212] to-[#1e1e1e] text-white flex justify-center">
-  <div class="w-full max-w-7xl px-6 md:px-20 py-10">
-
-    <!-- Fondo blur del álbum -->
-    <div class="absolute inset-0 -z-10">
-      <img [src]="album.cover" alt="{{album.title}}" class="w-full h-full object-cover opacity-20 blur-xl">
-    </div>
-
-    <!-- Header del álbum -->
-    <div class="flex flex-col md:flex-row items-center gap-8 mb-16">
-      <img [src]="album.cover" alt="{{album.title}}" class="w-56 h-56 md:w-72 md:h-72 rounded-xl shadow-2xl object-cover">
-      <div class="flex-1">
-        <h1 class="text-5xl font-extrabold mb-2">{{ album.title }}</h1>
-        <p class="text-gray-400 text-lg mb-2">{{ album.artist.name }}</p>
-        <p class="text-gray-400 mb-4">Released: {{ album.releaseDate | date:'longDate' }}</p>
-        <div class="flex gap-4">
-          <button class="bg-green-500 px-6 py-3 rounded-full font-semibold hover:bg-green-600 transition">Play</button>
-          <button class="bg-gray-700 px-6 py-3 rounded-full font-semibold hover:bg-gray-600 transition">Shuffle</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Lista de canciones del álbum -->
-    <div class="mb-16">
-      <h2 class="text-3xl font-semibold mb-4 border-b border-gray-700 pb-2">Tracks</h2>
-      <div class="flex flex-col divide-y divide-gray-700">
-        <div *ngFor="let track of album.tracks" class="flex items-center justify-between p-4 hover:bg-gray-800 transition cursor-pointer group">
-          <div class="flex items-center gap-4">
-            <span class="w-6 text-right text-gray-400 group-hover:hidden">{{ track.number }}</span>
-            <button class="hidden group-hover:inline-block w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-black font-bold text-sm transition hover:bg-green-600">▶</button>
-            <img [src]="track.cover" alt="{{track.title}}" class="w-12 h-12 rounded-lg object-cover shadow-md">
-            <span class="font-medium">{{ track.title }}</span>
-          </div>
-          <span class="text-gray-400">{{ track.duration }}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Top Tracks del artista -->
-    <div class="mb-16">
-      <h2 class="text-3xl font-semibold mb-4 border-b border-gray-700 pb-2">Top Tracks by {{ album.artist.name }}</h2>
-      <div class="flex flex-col gap-4">
-        <div *ngFor="let track of album.artist.topTracks" class="flex items-center gap-4 p-3 hover:bg-gray-800 rounded-lg transition cursor-pointer">
-          <img [src]="track.cover" alt="{{track.title}}" class="w-16 h-16 rounded-lg object-cover shadow-md">
-          <div>
-            <p class="font-medium">{{ track.title }}</p>
-            <p class="text-gray-400">{{ track.duration }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Related Artists del artista -->
-    <div>
-      <h2 class="text-3xl font-semibold mb-4 border-b border-gray-700 pb-2">Related Artists</h2>
-      <div class="flex gap-6 overflow-x-auto py-2">
-        <div *ngFor="let related of album.artist.relatedArtists" class="min-w-[140px] hover:scale-105 transform transition duration-300 cursor-pointer flex flex-col items-center">
-          <img [src]="related.image" alt="{{related.name}}" class="w-36 h-36 rounded-full object-cover shadow-lg mb-2">
-          <p class="text-center text-lg font-medium">{{ related.name }}</p>
-        </div>
-      </div>
-    </div>
-
+<div class="min-h-screen bg-gradient-to-b from-[#121212] to-[#1e1e1e] text-white">
+  
+  <div class="fixed top-4 left-4 z-50">
+    <button 
+      (click)="goBack()"
+      class="bg-black bg-opacity-70 hover:bg-opacity-90 text-white rounded-full p-3 flex items-center gap-2 transition-all"
+    >
+      <i class='bx bx-arrow-back text-2xl'></i>
+    </button>
   </div>
+
+  <div *ngIf="isLoading" class="flex items-center justify-center min-h-screen">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-16 w-16 border-4 border-green-500 border-t-transparent mb-4"></div>
+      <p class="text-gray-400 text-lg">Cargando álbum...</p>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && album" class="flex justify-center">
+    <div class="w-full max-w-7xl px-6 md:px-20 py-10">
+
+      <div class="absolute inset-0 -z-10">
+        <img [src]="getAlbumCover()" [alt]="album.name" class="w-full h-full object-cover opacity-20 blur-xl">
+      </div>
+
+      <div class="flex flex-col md:flex-row items-center gap-8 mb-16">
+        <img [src]="getAlbumCover()" [alt]="album.name" class="w-56 h-56 md:w-72 md:h-72 rounded-xl shadow-2xl object-cover">
+        <div class="flex-1">
+          <p class="text-sm text-gray-400 mb-2">ÁLBUM</p>
+          <h1 class="text-5xl font-extrabold mb-2">{{ album.name }}</h1>
+          <div class="flex items-center gap-2 mb-2">
+            <button (click)="viewArtist()" class="text-gray-400 hover:text-white hover:underline text-lg">
+              {{ getArtistName() }}
+            </button>
+          </div>
+          <p class="text-gray-400 mb-4">
+            {{ getReleaseYear() }} • {{ getTotalTracks() }} canciones, {{ getTotalDuration() }}
+          </p>
+          <div class="flex gap-4">
+            <button 
+              (click)="playAlbum()"
+              class="bg-green-500 px-6 py-3 rounded-full font-semibold hover:bg-green-600 transition flex items-center gap-2"
+            >
+              <i class='bx bx-play text-xl'></i>
+              Reproducir
+            </button>
+            <button 
+              (click)="shuffleAlbum()"
+              class="bg-gray-700 px-6 py-3 rounded-full font-semibold hover:bg-gray-600 transition flex items-center gap-2"
+            >
+              <i class='bx bx-shuffle text-xl'></i>
+              Aleatorio
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-16">
+        <h2 class="text-3xl font-semibold mb-4 border-b border-gray-700 pb-2">Canciones</h2>
+        <div class="flex flex-col divide-y divide-gray-700">
+          <div 
+            *ngFor="let track of tracks; let i = index" 
+            (click)="playTrack(track)"
+            class="flex items-center justify-between p-4 hover:bg-gray-800 transition cursor-pointer group"
+          >
+            <div class="flex items-center gap-4">
+              <span class="w-6 text-right text-gray-400 group-hover:hidden">{{ i + 1 }}</span>
+              <button class="hidden group-hover:flex w-8 h-8 bg-green-500 rounded-full items-center justify-center text-black transition hover:bg-green-600 hover:scale-110">
+                <i class='bx bx-play text-xl'></i>
+              </button>
+              <div>
+                <p class="font-medium text-white group-hover:text-green-500">{{ track.name }}</p>
+                <p class="text-sm text-gray-400">{{ getArtistName() }}</p>
+              </div>
+            </div>
+            <span class="text-gray-400">{{ formatDuration(track.duration_ms) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="artistTopTracks.length > 0" class="mb-16">
+        <h2 class="text-3xl font-semibold mb-4 border-b border-gray-700 pb-2">Más de {{ artist?.name }}</h2>
+        <div class="flex gap-4 overflow-x-auto py-2 scrollbar-hide">
+          <div 
+            *ngFor="let track of artistTopTracks" 
+            (click)="playTrack(track)"
+            class="min-w-[200px] bg-[#1e1e1e] p-4 rounded-lg hover:bg-green-500 hover:bg-opacity-20 cursor-pointer transition duration-300 flex flex-col shadow-md group"
+          >
+            <img [src]="getTopTrackCover(track)" [alt]="track.name" class="w-full h-40 object-cover rounded-lg mb-3 shadow-lg">
+            <span class="font-medium group-hover:text-green-500">{{ track.name }}</span>
+            <span class="text-sm text-gray-400">{{ formatDuration(track.duration_ms) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="relatedArtists.length > 0">
+        <h2 class="text-3xl font-semibold mb-4 border-b border-gray-700 pb-2">Artistas Similares</h2>
+        <div class="flex gap-6 overflow-x-auto py-2 scrollbar-hide">
+          <div 
+            *ngFor="let related of relatedArtists" 
+            (click)="viewRelatedArtist(related)"
+            class="min-w-[140px] hover:scale-105 transform transition duration-300 cursor-pointer flex flex-col items-center"
+          >
+            <img [src]="getRelatedArtistImage(related)" [alt]="related.name" class="w-36 h-36 rounded-full object-cover shadow-lg mb-2">
+            <p class="text-center text-lg font-medium">{{ related.name }}</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
 </div>
+
+<app-footer></app-footer>

@@ -1,6 +1,5 @@
 <footer class="fixed bottom-0 left-0 right-0 bg-black border-t border-gray-800 px-4 py-3 z-50">
 
-  <!-- ⚠️ Banner de advertencia -->
   <div 
     *ngIf="showDeviceWarning" 
     class="absolute -top-12 left-1/2 -translate-x-1/2 bg-yellow-600 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-fade-in"
@@ -10,7 +9,6 @@
   </div>
 
   <div class="flex items-center justify-between">
-    <!-- 🎵 Información de la canción -->
     <div class="flex items-center gap-3 w-1/3">
       <img 
         [src]="coverUrl" 
@@ -23,10 +21,8 @@
       </div>
     </div>
 
-    <!-- ⏯ Controles -->
     <div class="flex flex-col items-center gap-2 w-1/3">
 
-      <!-- Botones -->
       <div class="flex items-center gap-6">
         <button (click)="previousTrack()" class="text-white hover:text-gray-300 transition-colors">
           <i class='bx bx-skip-previous text-3xl'></i>
@@ -44,41 +40,26 @@
         </button>
       </div>
 
-      <!-- Barra de progreso + tiempos -->
-      <div class="w-full max-w-2xl flex items-center gap-2 text-xs text-gray-400 mt-1 relative">
+      <div class="w-full max-w-2xl flex items-center gap-2 text-xs text-gray-400 mt-1">
 
-        <!-- Tiempo actual -->
         <span class="w-10 text-right">{{ currentTime }}</span>
 
-        <!-- Barra -->
         <div class="flex-1 relative">
-          <div class="h-1 bg-gray-700 rounded-full overflow-hidden cursor-pointer group relative">
+          <div class="h-1 bg-gray-700 rounded-full overflow-hidden cursor-pointer group">
             <div 
               class="h-full bg-green-500 group-hover:bg-green-400 transition-all duration-300 relative"
               [style.width.%]="progress"
             >
-              <!-- Indicador circular -->
               <div class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
             </div>
           </div>
-
-          <!-- 🟢 Tiempo encima de la barra verde -->
-          <span 
-            class="absolute -top-4 text-green-400 text-[10px] font-semibold select-none"
-            [style.left.%]="progress"
-            style="transform: translateX(-50%); transition: left 0.3s linear;"
-          >
-            {{ currentTime }}
-          </span>
         </div>
 
-        <!-- Tiempo total -->
         <span class="w-10">{{ duration }}</span>
       </div>
 
     </div>
 
-    <!-- 🔊 Espacio derecho -->
     <div class="w-1/3"></div>
   </div>
 </footer>

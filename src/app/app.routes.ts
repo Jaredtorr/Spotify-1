@@ -9,6 +9,6 @@ export const routes: Routes = [
     { path: '', redirectTo: '', pathMatch: 'full' },
     { path: '', component: HomeComponent },
     { path: 'callback', component: CallbackComponent },
-    { path: 'information', component: InformationComponent },
-    { path: 'album', component: AlbumComponent }
+    { path: 'information/:artistId', component: InformationComponent },
+    { path: 'album/:albumId', component: AlbumComponent }
 ];

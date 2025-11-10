@@ -69,9 +69,6 @@ export class FooterComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Muestra advertencia temporal
-   */
   private showWarning(): void {
     this.showDeviceWarning = true;
     
@@ -81,19 +78,19 @@ export class FooterComponent implements OnInit, OnDestroy {
     
     this.warningTimeout = setTimeout(() => {
       this.showDeviceWarning = false;
-    }, 5000); // Ocultar después de 5 segundos
+    }, 5000);
   }
 
   togglePlay(): void {
     this.playerService.togglePlay();
   }
 
-  previousTrack(): void {
-    this.playerService.previousTrack();
+  async previousTrack(): Promise<void> {
+    await this.playerService.previousTrack();
   }
 
-  nextTrack(): void {
-    this.playerService.nextTrack();
+  async nextTrack(): Promise<void> {
+    await this.playerService.nextTrack();
   }
 
   get currentTime(): string {

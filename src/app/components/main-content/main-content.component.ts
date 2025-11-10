@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { SpotifyService } from '../../services/spotify/spotify.service';
 import { PlayerService } from '../../services/player/player.service';
+import { ArtistService } from '../../services/artist/artist.service';
 import { SpotifyTrack } from '../../models/SpotifyTrack';
 
 @Component({
@@ -19,23 +21,20 @@ export class MainContentComponent implements OnInit {
 
   constructor(
     private spotifyService: SpotifyService,
-    private playerService: PlayerService
+    private playerService: PlayerService,
+    private artistService: ArtistService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     this.isAuthenticated = this.spotifyService.isAuthenticated();
     
-    // Cargar algunas canciones populares al inicio
     if (this.isAuthenticated) {
       this.searchTracks('taylor swift');
-      // Verificar dispositivos disponibles
       this.checkDevices();
     }
   }
 
-  /**
-   * Verifica dispositivos al cargar el componente
-   */
   async checkDevices(): Promise<void> {
     const hasDevice = await this.playerService.checkDevices();
     if (!hasDevice) {
@@ -66,6 +65,22 @@ export class MainContentComponent implements OnInit {
     if (!this.isAuthenticated) return;
     this.playerService.playTrack(track);
     console.log('🎵 Seleccionada:', track.name);
+  }
+
+  /**
+   * Navega a la página de información del artista
+   */
+  viewArtistInfo(track: SpotifyTrack): void {
+    if (!track.artists || track.artists.length === 0) {
+      console.warn('No hay información del artista');
+      return;
+    }
+
+    const artistId = track.artists[0].id;
+    console.log('📊 Navegando a artista:', track.artists[0].name);
+    
+    // Navegar a la ruta de información con el ID del artista
+    this.router.navigate(['/information', artistId]);
   }
 
   formatDuration(ms: number): string {

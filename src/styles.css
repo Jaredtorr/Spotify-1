@@ -3,3 +3,62 @@
 @tailwind components;
 @tailwind utilities;
 @import "boxicons/css/boxicons.min.css";
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #22C55E;
+  border-radius: 10px;
+  border: 2px solid #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #16a34a;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: #15803d;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #22C55E #1a1a1a;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-corner {
+  background: #1a1a1a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+body::-webkit-scrollbar-thumb {
+  transition: background 0.3s ease;
+}
+
+* {
+  scroll-padding-top: 20px;
+}

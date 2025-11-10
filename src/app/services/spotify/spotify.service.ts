@@ -194,6 +194,20 @@ export class SpotifyService {
     ).pipe(catchError(this.handleError));
   }
 
+  // ✅ MÉTODO AGREGADO CORRECTAMENTE
+  getRelatedArtists(artistId: string): Observable<{ artists: any[] }> {
+    const url = `${environment.spotify.apiUrl}/artists/${artistId}/related-artists`;
+    console.log('🔍 Consultando artistas relacionados:', url);
+
+    return this.http.get<{ artists: any[] }>(url, { headers: this.getHeaders() }).pipe(
+      tap(response => console.log('✅ Artistas relacionados:', response.artists?.length || 0)),
+      catchError((error) => {
+        console.error('❌ Error al obtener artistas relacionados:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
   getUserPlaylists(limit: number = 20): Observable<{ items: SpotifyPlaylist[] }> {
     const params = new HttpParams().set('limit', limit.toString());
     return this.http.get<{ items: SpotifyPlaylist[] }>(
@@ -223,11 +237,6 @@ export class SpotifyService {
     ).pipe(catchError(this.handleError));
   }
 
-  // ✅ NUEVOS MÉTODOS AGREGADOS
-  
-  /**
-   * Obtiene la lista de dispositivos disponibles
-   */
   getDevices(): Observable<any> {
     return this.http.get(
       `${environment.spotify.apiUrl}/me/player/devices`,
@@ -235,15 +244,12 @@ export class SpotifyService {
     ).pipe(catchError(this.handleError));
   }
 
-  /**
-   * Transfiere la reproducción a un dispositivo específico
-   */
   transferPlayback(deviceId: string, play: boolean = true): Observable<void> {
     const body = {
       device_ids: [deviceId],
       play: play
     };
-    
+
     return this.http.put<void>(
       `${environment.spotify.apiUrl}/me/player`,
       body,
@@ -251,10 +257,19 @@ export class SpotifyService {
     ).pipe(catchError(this.handleError));
   }
 
-  play(uri?: string, deviceId?: string): Observable<void> {
-    const body = uri ? { uris: [uri] } : {};
+  play(uri?: string, positionMs?: number, deviceId?: string): Observable<void> {
+    const body: any = {};
+
+    if (uri) {
+      body.uris = [uri];
+    }
+
+    if (positionMs !== undefined && positionMs > 0) {
+      body.position_ms = positionMs;
+    }
+
     const params = deviceId ? new HttpParams().set('device_id', deviceId) : undefined;
-    
+
     return this.http.put<void>(
       `${environment.spotify.apiUrl}/me/player/play`,
       body,
@@ -288,6 +303,9 @@ export class SpotifyService {
 
   private handleError(error: any) {
     console.error('Spotify API Error:', error);
+    console.error('Status:', error.status);
+    console.error('URL:', error.url);
+    console.error('Message:', error.message);
     return throwError(() => error);
   }
 }
